@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sequel Glass — iOS 26 Liquid Glass Android Preview</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .glass-dark {
+      background: linear-gradient(155deg, rgba(255,255,255,0.20) 0%, rgba(24,28,46,0.44) 100%);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.42);
+    }
+    .glass-light {
+      background: linear-gradient(155deg, rgba(255,255,255,0.82) 0%, rgba(240,244,252,0.62) 100%);
+      backdrop-filter: blur(24px) saturate(155%);
+      -webkit-backdrop-filter: blur(24px) saturate(155%);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 10px 28px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,1);
+    }
+    .phone-scroll::-webkit-scrollbar { display: none; }
+    .phone-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .fanned-poster { transition: transform 280ms cubic-bezier(.22,1,.36,1); }
+    .cat-card:hover .fanned-0 { transform: translateX(4px) rotate(9deg) scale(1.03); }
+    .cat-card:hover .fanned-1 { transform: translateX(-20px) rotate(-3deg) scale(1.01); }
+    .cat-card:hover .fanned-2 { transform: translateX(-46px) rotate(-13deg) scale(0.97); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- Top Controls Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 py-3">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Sequel Glass — Interactive UI Preview</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">iOS 26 Liquid Glass design language for Jetpack Compose (Android) · Click any card, tab, poster, or checkmark</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="screenTabs" class="flex flex-wrap gap-1.5"></div>
+        <button id="themeToggle" onclick="togglePreviewTheme()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--border)] bg-[var(--background)] hover:opacity-85 transition">
+          Dark Glass
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Layout: Interactive Phone Preview + Glance Widgets & Specs -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Android Phone Simulator -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div id="phoneFrame" class="relative w-[360px] h-[760px] rounded-[46px] p-[10px] shadow-2xl border border-white/20" style="background: linear-gradient(145deg,#1d202b,#0b0d14);">
+          <!-- Inner Screen -->
+          <div id="phoneScreen" class="relative w-full h-full rounded-[38px] overflow-hidden flex flex-col transition-colors duration-300">
+            <!-- Status Bar -->
+            <div class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold pointer-events-none">
+              <span id="statusTime">9:41</span>
+              <div class="w-4 h-4 rounded-full bg-black/80 border border-white/15"></div>
+              <span>5G · 98%</span>
+            </div>
+
+            <!-- Scrollable Screen Content -->
+            <div id="screenContent" class="phone-scroll flex-1 overflow-y-auto pt-9 pb-28"></div>
+
+            <!-- Floating iOS 26 Liquid Glass Bottom Navigation Bar -->
+            <div id="floatingNavWrapper" class="absolute bottom-3 left-4 right-4 z-30 flex items-center gap-2.5 transition-all duration-300">
+              <div id="floatingNavPill" class="flex-1 h-[62px] rounded-full p-1.5 flex items-center gap-1 transition-all duration-300">
+                <button onclick="navigate('saved')" id="navSaved" class="flex-1 h-full rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-all"></button>
+                <button onclick="navigate('collections')" id="navCollections" class="flex-1 h-full rounded-full flex items-center justify-center gap-2 text-xs font-semibold transition-all"></button>
+              </div>
+              <button onclick="navigate('search')" id="navSearch" aria-label="Search" class="w-[62px] h-[62px] rounded-full flex items-center justify-center transition-all duration-300 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Jetpack Glance Widgets + Design System Tokens -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">Jetpack Glance Home Screen Widgets</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Android widget layouts implemented in <code class="px-1 py-0.5 rounded bg-[var(--background)]">app/src/main/java/com/sequelglass/app/widgets/</code></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3.5">
+            <!-- 2x2 Countdown Widget -->
+            <div onclick="openDetail('g_astral_echoes')" class="cursor-pointer relative h-40 rounded-[26px] overflow-hidden border border-white/25 shadow-lg group" style="background: linear-gradient(155deg,#102f6b,#091734);">
+              <div class="absolute inset-0 opacity-70" style="background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.85), transparent 55%), radial-gradient(circle at 20% 80%, rgba(59,130,246,0.7), transparent 50%);"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <div class="relative z-10 h-full p-4 flex flex-col justify-between text-white">
+                <span class="text-[11px] font-bold tracking-wider uppercase opacity-80">Countdown · 2×2</span>
+                <div>
+                  <div class="text-3xl font-extrabold leading-none">55 days</div>
+                  <div class="text-sm font-semibold mt-1">Astral Echoes</div>
+                  <div class="text-[11px] opacity-75">Feb 20, 2027</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2x2 Watch Next Widget -->
+            <div onclick="openDetail('s_midnight_protocol')" class="cursor-pointer relative h-40 rounded-[26px] overflow-hidden border border-white/25 shadow-lg" style="background: linear-gradient(155deg,#2a1046,#0d0a1a);">
+              <div class="absolute inset-0 opacity-75" style="background: radial-gradient(circle at 30% 42%, rgba(236,72,153,0.78), transparent 55%), radial-gradient(circle at 75% 38%, rgba(129,140,248,0.65), transparent 50%);"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+              <div class="relative z-10 h-full p-4 flex flex-col justify-between text-white">
+                <span class="text-[11px] font-bold tracking-wider uppercase opacity-80">Watch Next · 2×2</span>
+                <div>
+                  <div class="text-lg font-extrabold text-fuchsia-300 leading-tight">S1 E9</div>
+                  <div class="text-sm font-bold">Midnight Protocol</div>
+                  <div class="text-[11px] opacity-80">Glass Meridian</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4x2 Wide Countdown Widget -->
+            <div onclick="openDetail('m_dune_horizon')" class="cursor-pointer col-span-2 relative h-32 rounded-[26px] overflow-hidden border border-white/25 shadow-lg" style="background: linear-gradient(125deg,#42141b,#19090c);">
+              <div class="absolute inset-0 opacity-80" style="background: radial-gradient(circle at 72% 35%, rgba(255,112,72,0.85), transparent 45%), radial-gradient(circle at 30% 75%, rgba(220,50,68,0.55), transparent 50%);"></div>
+              <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent"></div>
+              <div class="relative z-10 h-full p-5 flex items-center justify-between text-white">
+                <div>
+                  <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FF5A6B] mb-1.5">MOVIE · 4×2</span>
+                  <div class="text-xl font-bold leading-tight">Eclipse of Aridia</div>
+                  <div class="text-xs opacity-80 mt-0.5">Jan 22, 2027 · IMAX 70mm</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-4xl font-extrabold leading-none">26</div>
+                  <div class="text-xs font-medium opacity-80">days left</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4x2 Out Now Widget -->
+            <div class="col-span-2 rounded-[26px] border border-white/20 p-4 shadow-lg" style="background: rgba(18,20,34,0.92);">
+              <div class="flex items-center justify-between mb-2.5 text-white">
+                <span class="text-[11px] font-bold tracking-wider uppercase opacity-80">OUT NOW · 4×2</span>
+                <span class="text-[11px] opacity-60">4 newly released</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2.5">
+                <div onclick="openDetail('m_solaris_drift')" class="cursor-pointer h-24 rounded-2xl p-2 flex items-end text-white text-[11px] font-bold leading-tight" style="background: linear-gradient(150deg,#8b3428,#1f0d10);">Solaris Drift</div>
+                <div onclick="openDetail('s_midnight_protocol')" class="cursor-pointer h-24 rounded-2xl p-2 flex items-end text-white text-[11px] font-bold leading-tight" style="background: linear-gradient(150deg,#8e24aa,#1a0c2e);">Midnight Protocol</div>
+                <div onclick="openDetail('g_neon_circuit')" class="cursor-pointer h-24 rounded-2xl p-2 flex items-end text-white text-[11px] font-bold leading-tight" style="background: linear-gradient(150deg,#2563eb,#091433);">Neon Circuit</div>
+                <div onclick="openDetail('b_emerald_atlas')" class="cursor-pointer h-24 rounded-2xl p-2 flex items-end text-white text-[11px] font-bold leading-tight" style="background: linear-gradient(150deg,#15803d,#0a2016);">Emerald Obs.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Color System & Architecture Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-3xl p-5 space-y-4">
+          <h2 class="text-base font-bold">Category Color Coding & Liquid Glass Stack</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-2xl p-3 border border-[var(--border)] bg-[var(--background)]">
+              <div class="w-7 h-7 rounded-lg mb-2 flex items-center justify-center text-white text-xs font-bold" style="background:#FF4D5E;">M</div>
+              <div class="text-xs font-bold">Movies</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] font-mono">#FF4D5E</div>
+            </div>
+            <div class="rounded-2xl p-3 border border-[var(--border)] bg-[var(--background)]">
+              <div class="w-7 h-7 rounded-lg mb-2 flex items-center justify-center text-white text-xs font-bold" style="background:#B24BFF;">S</div>
+              <div class="text-xs font-bold">Series</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] font-mono">#B24BFF</div>
+            </div>
+            <div class="rounded-2xl p-3 border border-[var(--border)] bg-[var(--background)]">
+              <div class="w-7 h-7 rounded-lg mb-2 flex items-center justify-center text-white text-xs font-bold" style="background:#3B82F6;">G</div>
+              <div class="text-xs font-bold">Games</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] font-mono">#3B82F6</div>
+            </div>
+            <div class="rounded-2xl p-3 border border-[var(--border)] bg-[var(--background)]">
+              <div class="w-7 h-7 rounded-lg mb-2 flex items-center justify-center text-white text-xs font-bold" style="background:#22C55E;">B</div>
+              <div class="text-xs font-bold">Books</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] font-mono">#22C55E</div>
+            </div>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1">
+            <p><strong class="text-[var(--foreground)]">Liquid Glass Pipeline:</strong> Chris Banes <code class="px-1 rounded bg-[var(--background)]">Haze 1.3.1</code> backdrop blur (<code class="px-1 rounded bg-[var(--background)]">RenderEffect</code> API 31+) + custom <code class="px-1 rounded bg-[var(--background)]">AGSL RuntimeShader</code> specular glint &amp; bottom chromatic caustic (API 33+) + <code class="px-1 rounded bg-[var(--background)]">1.dp</code> specular gradient rim.</p>
+            <p><strong class="text-[var(--foreground)]">Architecture:</strong> MVVM + Clean Architecture · Room Database · Retrofit interfaces for TMDB, IGDB, Google Books / Open Library · Coil + Palette dynamic gradient · WorkManager daily release alerts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      dark: true,
+      screen: 'saved',
+      category: 'SERIES',
+      categoryFilter: 'Watching',
+      detailId: 's_midnight_protocol',
+      detailTab: 'Details',
+      synopsisExpanded: false,
+      personId: 'p_clara_vance',
+      bioExpanded: false,
+      searchQuery: '',
+      searchTab: 'ALL',
+      navCompact: false,
+      media: [
+        { id: 'm_solaris_drift', type: 'MOVIE', title: 'Solaris Drift', subtitle: 'IMAX 70mm · Sci-Fi Epic', date: 'Dec 15, 2026', rating: 'PG-13', score: 9.1, statusBadge: 'OUT NOW', status: 'Watching', runtime: '2h 28m', creator: 'Elena Sato', genres: ['Sci-Fi','Drama','Mystery'], postCredits: '1 mid-credits scene (stay ~2 min)', providers: [{b:'IMAX',n:'Theaters',c:'#2563EB'},{b:'TV+',n:'Apple TV+',c:'#1C1C22'}], art: 'linear-gradient(155deg,#b44c32 0%,#4e1b21 48%,#130a12 100%)', glow: 'radial-gradient(circle at 52% 30%, rgba(255,190,115,0.85), transparent 46%)', synopsis: 'When a faint harmonic beacon begins echoing from beneath the obsidian ice of Saturn\'s outer moon, orbital cartographer Maya Lin leads a fragile three-person descent. Cut off from mission control by ring-storm interference, the crew discovers the signal is a timestamped archive of their own future decisions.' },
+        { id: 'm_dune_horizon', type: 'MOVIE', title: 'Eclipse of Aridia', subtitle: 'Director\'s Cut · Adventure', date: 'Jan 22, 2027', countdown: 'In 26 days', rating: 'PG-13', score: 8.7, statusBadge: 'UPCOMING', status: 'Want to Watch', runtime: '2h 16m', creator: 'Denis Laurent', genres: ['Sci-Fi','Adventure'], providers: [{b:'IMAX',n:'Theaters',c:'#2563EB'},{b:'MAX',n:'Max',c:'#002BE7'}], art: 'linear-gradient(160deg,#9a3412 0%,#3c1418 55%,#14080a 100%)', glow: 'radial-gradient(circle at 50% 34%, rgba(255,145,90,0.8), transparent 45%)', synopsis: 'During the century\'s longest solar eclipse, rival desert navigators must cross an unmapped glass basin to recover the last working atmospheric condenser before monsoon winds erase the trail.' },
+        { id: 'm_crimson_orbit', type: 'MOVIE', title: 'Crimson Orbit', subtitle: 'Neo-Noir · Thriller', date: 'Sep 24, 2026', rating: 'R', score: 8.3, statusBadge: 'WATCHED', status: 'Completed', runtime: '1h 58m', creator: 'Elena Sato', genres: ['Thriller','Sci-Fi'], postCredits: 'Audio-only sting after credits', providers: [{b:'N',n:'Netflix',c:'#E50914'}], art: 'linear-gradient(155deg,#be123c 0%,#3b0c1e 55%,#0e0712 100%)', glow: 'radial-gradient(circle at 60% 35%, rgba(251,113,133,0.75), transparent 45%)', synopsis: 'A forensic orbital insurer investigates a routine satellite de-orbit only to uncover a black-market memory vault drifting inside graveyard orbit.' },
+        { id: 's_midnight_protocol', type: 'SERIES', title: 'Midnight Protocol', subtitle: '2 Seasons · Returning Weekly', date: 'Dec 23, 2026', rating: 'TV-MA', score: 9.0, statusBadge: 'RETURNING SERIES', status: 'Watching', runtime: '1 Season · 10 Eps', creator: 'Noah Lindqvist', genres: ['Thriller','Cyberpunk','Drama'], providers: [{b:'TV+',n:'Apple TV+',c:'#1C1C22'},{b:'N',n:'Netflix',c:'#E50914'}], art: 'linear-gradient(155deg,#7e22ce 0%,#2d124a 52%,#0c081a 100%)', glow: 'radial-gradient(circle at 42% 28%, rgba(232,121,249,0.8), transparent 48%)', synopsis: 'Beneath rain-soaked neon towers, a burned-out signal analyst tracks an encrypted citywide blackout protocol that predicts violent crimes nine minutes before they happen — and begins sending coordinates tied to her own vanished sister.' },
+        { id: 's_severance_echo', type: 'SERIES', title: 'Glass Corridor', subtitle: '2 Seasons · Psychological Sci-Fi', date: 'Dec 9, 2026', rating: 'TV-MA', score: 9.3, statusBadge: 'OUT NOW', status: 'Watching', runtime: '2 Seasons · 18 Eps', creator: 'Hannah Meyer', genres: ['Sci-Fi','Mystery','Drama'], postCredits: 'Tag scene on S2 premiere', providers: [{b:'TV+',n:'Apple TV+',c:'#1C1C22'}], art: 'linear-gradient(155deg,#0f766e 0%,#1f2937 52%,#0e0e1e 100%)', glow: 'radial-gradient(circle at 50% 35%, rgba(168,85,247,0.65), transparent 50%)', synopsis: 'Employees at a spotless subterranean design institute undergo temporal memory partitioning during work hours. When an unarchived hallway appears on Floor 4, four colleagues begin reconstructing who they really are outside.' },
+        { id: 's_velvet_frequency', type: 'SERIES', title: 'Velvet Frequency', subtitle: 'Limited Series · Mystery', date: 'Jan 28, 2027', countdown: 'In 32 days', rating: 'TV-14', score: 8.4, statusBadge: 'UPCOMING', status: 'Want to Watch', runtime: '1 Season · 6 Eps', creator: 'Elena Sato', genres: ['Mystery','Music'], providers: [{b:'MAX',n:'Max',c:'#002BE7'}], art: 'linear-gradient(155deg,#a21caf 0%,#311042 52%,#11081b 100%)', glow: 'radial-gradient(circle at 50% 42%, rgba(244,114,182,0.72), transparent 48%)', synopsis: 'A pirate radio host broadcasting from an abandoned observatory begins receiving vinyl pressings of songs that have not been recorded yet.' },
+        { id: 'g_astral_echoes', type: 'GAME', title: 'Astral Echoes', subtitle: 'Action RPG · Open World', date: 'Feb 20, 2027', countdown: 'In 55 days', rating: 'T', score: 9.4, statusBadge: 'PRE-ORDER', status: 'Wishlist', runtime: '~45 hrs', creator: 'Northstar Interactive', genres: ['RPG','Action','Sci-Fi'], providers: [{b:'PS5',n:'PlayStation 5',c:'#00439C'},{b:'PC',n:'Steam',c:'#1B2838'}], art: 'linear-gradient(155deg,#0284c7 0%,#1e3a8a 52%,#07112b 100%)', glow: 'radial-gradient(circle at 50% 34%, rgba(103,232,249,0.82), transparent 46%)', synopsis: 'Sail gliders across a shattered floating archipelago, master kinetic swordplay fueled by gravity crystals, and rebuild forgotten orbital lighthouses.' },
+        { id: 'g_neon_circuit', type: 'GAME', title: 'Neon Circuit: Zero', subtitle: 'Anti-Gravity Racer', date: 'Dec 19, 2026', rating: 'E10+', score: 8.6, statusBadge: 'OUT NOW', status: 'Backlog', runtime: '14 hrs', creator: 'Volt & Glass', genres: ['Racing','Synthwave'], providers: [{b:'SW2',n:'Switch 2',c:'#E60012'},{b:'PC',n:'Steam',c:'#1B2838'}], art: 'linear-gradient(155deg,#2563eb 0%,#1e1b4b 55%,#05091d 100%)', glow: 'radial-gradient(circle at 50% 30%, rgba(96,165,250,0.82), transparent 46%)', synopsis: 'Hyper-responsive anti-gravity racing across rain-slicked skyline viaducts with reactive synth stems.' },
+        { id: 'g_chrono_blade', type: 'GAME', title: 'Chrono Blade IV', subtitle: 'Tactical Roguelike', date: 'Aug 9, 2026', rating: 'M', score: 8.9, statusBadge: 'PLAYED', status: 'Played', runtime: '32 hrs', creator: 'Helios Works', genres: ['Roguelike','Strategy'], providers: [{b:'PC',n:'Steam',c:'#1B2838'}], art: 'linear-gradient(155deg,#1d4ed8 0%,#0f172a 55%,#060a18 100%)', glow: 'radial-gradient(circle at 65% 28%, rgba(56,189,248,0.75), transparent 45%)', synopsis: 'Bend turn order and rewind enemy projectiles across hand-painted crystal citadels.' },
+        { id: 'b_emerald_atlas', type: 'BOOK', title: 'The Emerald Observatory', subtitle: 'Hardcover · Literary Fantasy', date: 'Dec 5, 2026', rating: 'YA+', score: 9.2, statusBadge: 'OUT NOW', status: 'Watching', runtime: '418 pages', creator: 'Sora Takahashi', genres: ['Fantasy','Literary'], providers: [{b:'KDL',n:'Kindle',c:'#15803D'}], art: 'linear-gradient(155deg,#15803d 0%,#14532d 50%,#051b11 100%)', glow: 'radial-gradient(circle at 65% 25%, rgba(250,204,21,0.68), transparent 46%)', synopsis: 'High above a drowned valley, an apprentice lens-maker restores a centuries-old brass observatory whose star charts map memories instead of constellations.' },
+        { id: 'b_glass_garden', type: 'BOOK', title: 'Architecture of Glass', subtitle: 'Speculative Fiction', date: 'Feb 6, 2027', countdown: 'In 41 days', rating: 'Adult', score: 8.5, statusBadge: 'UPCOMING', status: 'Want to Watch', runtime: '356 pages', creator: 'Mina Kapoor', genres: ['Sci-Fi','Speculative'], providers: [{b:'KDL',n:'Kindle',c:'#15803D'}], art: 'linear-gradient(155deg,#059669 0%,#064e3b 52%,#041712 100%)', glow: 'radial-gradient(circle at 48% 40%, rgba(134,239,172,0.72), transparent 48%)', synopsis: 'A botanical archivist travels between orbital greenhouse cities documenting the final surviving heirloom seeds.' },
+        { id: 'b_silent_archive', type: 'BOOK', title: 'The Silent Cartographer', subtitle: 'Essays & Folklore', date: 'May 31, 2026', rating: 'All', score: 8.8, statusBadge: 'FINISHED', status: 'Completed', runtime: '292 pages', creator: 'Julian Brooks', genres: ['Non-Fiction','History'], providers: [{b:'KDL',n:'Kindle',c:'#15803D'}], art: 'linear-gradient(155deg,#0d9488 0%,#134e4a 52%,#041414 100%)', glow: 'radial-gradient(circle at 48% 45%, rgba(52,211,153,0.7), transparent 48%)', synopsis: 'An evocative journey through forgotten coastal lighthouses and the quiet craft of mapping vanishing islands.' },
+        { id: 'g_search_skyline', type: 'GAME', title: 'Skyline Drift II', subtitle: 'Indie Adventure', date: 'Dec 24, 2026', rating: 'E', score: 8.8, statusBadge: 'OUT NOW', status: 'NOT_SAVED', runtime: '10 hrs', creator: 'Aether Collective', genres: ['Indie','Exploration'], providers: [{b:'PC',n:'Steam',c:'#1B2838'}], art: 'linear-gradient(155deg,#38bdf8 0%,#1d4ed8 55%,#0b1530 100%)', glow: 'radial-gradient(circle at 50% 35%, rgba(186,230,253,0.8), transparent 46%)', synopsis: 'Pilot a solar airship through serene cloud canyons while solving acoustic wind puzzles.' }
+      ],
+      episodes: [
+        { id: 'ep_mp_108', mediaId: 's_midnight_protocol', code: 'S1 E8', title: 'Afterimage', runtime: '54m', watched: true },
+        { id: 'ep_mp_109', mediaId: 's_midnight_protocol', code: 'S1 E9', title: 'Glass Meridian', runtime: '58m', watched: false },
+        { id: 'ep_mp_110', mediaId: 's_midnight_protocol', code: 'S1 E10', title: 'Zero Hour Protocol', runtime: '64m', watched: false }
+      ],
+      collections: [
+        { id: 'c1', cat: 'MOVIE', title: 'Mind-Bending Sci-Fi', ids: ['m_solaris_drift','m_dune_horizon','m_crimson_orbit'] },
+        { id: 'c2', cat: 'SERIES', title: 'Late-Night Prestige', ids: ['s_midnight_protocol','s_severance_echo','s_velvet_frequency'] },
+        { id: 'c3', cat: 'GAME', title: 'PlayStation', ids: ['g_astral_echoes','g_neon_circuit','g_chrono_blade'] },
+        { id: 'c4', cat: 'GAME', title: 'Switch', ids: ['g_neon_circuit','g_chrono_blade','g_search_skyline'] },
+        { id: 'c5', cat: 'BOOK', title: 'Weekend Reading', ids: ['b_emerald_atlas','b_glass_garden','b_silent_archive'] }
+      ]
+    };
+
+    const CAT = {
+      MOVIE:  { name: 'Movies', color: '#FF4D5E', icon: 'M', filters: ['Watchlist','Watching','Watched'] },
+      SERIES: { name: 'Series', color: '#B24BFF', icon: 'S', filters: ['Watchlist','Watching','Watched'] },
+      GAME:   { name: 'Games',  color: '#3B82F6', icon: 'G', filters: ['Wishlist','Backlog','Played'] },
+      BOOK:   { name: 'Books',  color: '#22C55E', icon: 'B', filters: ['To Read','Reading','Finished'] }
+    };
+
+    const PEOPLE = {
+      p_clara_vance: {
+        name: 'Clara Vance', role: 'Actor', dob: 'Apr 18, 1993 (33)', place: 'Montreal, Quebec, Canada',
+        bio: 'Clara Vance rose to international acclaim for her grounded performances in prestige science fiction and psychological thrillers. After graduating from the National Theatre School of Canada, she starred in indie festival favorites before anchoring Midnight Protocol and Solaris Drift.',
+        art: 'linear-gradient(155deg,#6d28d9 0%,#31144d 52%,#0c0916 100%)',
+        known: ['m_solaris_drift','s_midnight_protocol','s_severance_echo']
+      }
+    };
+
+    function gClass() { return state.dark ? 'glass-dark' : 'glass-light'; }
+    function textP() { return state.dark ? '#F6F7FB' : '#0E1018'; }
+    function textS() { return state.dark ? '#A7AEC2' : '#565D72'; }
+    function cardBg() { return state.dark ? 'rgba(21,23,34,0.92)' : 'rgba(255,255,255,0.95)'; }
+    function cardBorder() { return state.dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.08)'; }
+
+    function togglePreviewTheme() {
+      state.dark = !state.dark;
+      document.getElementById('themeToggle').textContent = state.dark ? 'Dark Glass' : 'Light Glass';
+      render();
+    }
+
+    function navigate(screen) {
+      state.screen = screen;
+      state.navCompact = false;
+      render();
+      document.getElementById('screenContent').scrollTop = 0;
+    }
+
+    function openCategory(cat) {
+      state.category = cat;
+      state.categoryFilter = CAT[cat].filters[0];
+      navigate('category');
+    }
+
+    function openDetail(id) {
+      state.detailId = id;
+      state.detailTab = 'Details';
+      state.synopsisExpanded = false;
+      navigate('detail');
+    }
+
+    function openPerson(pid) {
+      state.personId = pid;
+      state.bioExpanded = false;
+      navigate('person');
+    }
+
+    function toggleEp(epId, ev) {
+      ev.stopPropagation();
+      const ep = state.episodes.find(e => e.id === epId);
+      if (ep) ep.watched = !ep.watched;
+      render();
+    }
+
+    function toggleQuickAdd(id, ev) {
+      ev.stopPropagation();
+      const m = state.media.find(x => x.id === id);
+      if (!m) return;
+      m.status = m.status === 'NOT_SAVED' ? 'Want to Watch' : 'NOT_SAVED';
+      render();
+    }
+
+    function setMediaStatus(id, st) {
+      const m = state.media.find(x => x.id === id);
+      if (m) m.status = st;
+      render();
+    }
+
+    function addCollection() {
+      const name = prompt('New collection name (e.g., Christopher Nolan):');
+      if (!name || !name.trim()) return;
+      state.collections.unshift({ id: 'c_' + Date.now(), cat: 'MOVIE', title: name.trim(), ids: ['m_solaris_drift'] });
+      render();
+    }
+
+    function renderHeaderTabs() {
+      const tabs = [
+        ['saved','Saved'], ['category','Up Next'], ['detail','Detail'],
+        ['person','Actor'], ['search','Search'], ['collections','Collections']
+      ];
+      document.getElementById('screenTabs').innerHTML = tabs.map(([id, label]) => `
+        <button onclick="navigate('${id}')" class="px-3 py-1 rounded-full text-xs font-semibold transition border ${
+          state.screen === id
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent'
+            : 'bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:opacity-80'
+        }">${label}</button>
+      `).join('');
+    }
+
+    function posterThumb(m, cls='') {
+      return `<div class="${cls}" style="background:${m.art}; position:relative; overflow:hidden;">
+        <div style="position:absolute;inset:0;background:${m.glow};"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.68),transparent 60%);"></div>
+      </div>`;
+    }
+
+    function renderSaved() {
+      const cats = Object.keys(CAT).map(type => {
+        const meta = CAT[type];
+        const items = state.media.filter(m => m.type === type && m.status !== 'NOT_SAVED');
+        const stack = items.slice(0,3).reverse().map((m, i, arr) => {
+          const front = arr.length - 1 - i;
+          const tx = front === 0 ? 0 : front === 1 ? -22 : -44;
+          const rot = front === 0 ? 6 : front === 1 ? -2 : -10;
+          const z = 3 - front;
+          return `<div class="fanned-poster fanned-${front} absolute right-0 w-[50px] h-[74px] rounded-xl border border-white/35 shadow-lg overflow-hidden" style="z-index:${z};transform:translateX(${tx}px) rotate(${rot}deg);background:${m.art};">
+            <div style="position:absolute;inset:0;background:${m.glow};"></div>
+          </div>`;
+        }).join('');
+
+        return `<div onclick="openCategory('${type}')" class="cat-card cursor-pointer rounded-[28px] p-4 flex items-center justify-between transition active:scale-[0.98]" style="height:112px;background:${state.dark ? `linear-gradient(135deg,${meta.color}30,#151722 65%)` : `linear-gradient(135deg,#FFFFFF,${meta.color}16)`};border:1px solid ${state.dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)'};box-shadow:${state.dark ? '0 12px 26px rgba(0,0,0,0.4)' : '0 8px 22px rgba(15,23,42,0.07)'};">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-extrabold text-lg shadow-md border border-white/40" style="background:${meta.color};">${meta.icon}</div>
+            <div>
+              <div class="text-xl font-bold leading-tight" style="color:${textP()};">${meta.name}</div>
+              <div class="text-xs" style="color:${textS()};">${items.length} saved · updated</div>
+            </div>
+          </div>
+          <div class="relative w-[104px] h-[78px] flex items-center">${stack}</div>
+        </div>`;
+      }).join('');
+
+      const nextEp = state.episodes.find(e => !e.watched) || state.episodes[0];
+      return `<div class="px-4 space-y-3.5">
+        <div class="flex items-center justify-between pt-1 pb-1">
+          <div>
+            <h2 class="text-[32px] font-bold leading-none tracking-tight" style="color:${textP()};">Saved</h2>
+            <p class="text-[11px] mt-1" style="color:${textS()};">Movies · Series · Games · Books</p>
+          </div>
+          <button onclick="togglePreviewTheme()" class="w-11 h-11 rounded-full flex items-center justify-center ${gClass()}" style="color:${textP()};" title="Switch Light/Dark mode">
+            ${state.dark ? '☀' : '☾'}
+          </button>
+        </div>
+        ${cats}
+        <div class="pt-1 text-sm font-bold" style="color:${textP()};">Up Next</div>
+        <div onclick="openDetail('s_midnight_protocol')" class="cursor-pointer rounded-[24px] p-3 flex items-center gap-3 ${gClass()}">
+          <div class="w-20 h-14 rounded-2xl shrink-0 flex items-center justify-center text-white font-bold text-xs" style="background:linear-gradient(145deg,#9333ea,#1e1135);">▶</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold tracking-wider" style="color:#C264FF;">${nextEp.code} · WATCH NEXT</div>
+            <div class="text-sm font-bold truncate" style="color:${textP()};">Midnight Protocol</div>
+            <div class="text-xs truncate" style="color:${textS()};">${nextEp.title}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderCategory() {
+      const type = state.category;
+      const meta = CAT[type];
+      const items = state.media.filter(m => m.type === type && m.status !== 'NOT_SAVED');
+      const hero = items[0] || state.media[0];
+      const upcoming = items.filter(m => m.countdown);
+      const nextEp = state.episodes.find(e => !e.watched) || state.episodes[1];
+
+      const pills = meta.filters.map(f => {
+        const active = state.categoryFilter === f;
+        return `<button onclick="state.categoryFilter='${f}';render();" class="px-4 h-9 rounded-full text-xs font-semibold shrink-0 transition" style="background:${active ? meta.color : cardBg()};color:${active ? '#fff' : textP()};border:1px solid ${active ? 'transparent' : cardBorder()};">${f}</button>`;
+      }).join('');
+
+      return `<div class="space-y-4">
+        <div class="px-4 flex items-center gap-3 pt-1">
+          <button onclick="navigate('saved')" class="w-10 h-10 rounded-full flex items-center justify-center ${gClass()}" style="color:${textP()};">‹</button>
+          <h2 class="text-2xl font-bold" style="color:${textP()};">${meta.name}</h2>
+        </div>
+
+        <div onclick="openDetail('${hero.id}')" class="cursor-pointer mx-4 relative h-44 rounded-[28px] overflow-hidden border border-white/25 shadow-xl" style="background:${hero.art};">
+          <div style="position:absolute;inset:0;background:${hero.glow};"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"></div>
+          <div class="relative z-10 h-full p-4 flex flex-col justify-end text-white">
+            <span class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold mb-1.5" style="background:${meta.color};">OUT NOW</span>
+            <div class="text-xl font-bold leading-tight">${hero.title}</div>
+            <div class="text-xs opacity-80">${hero.subtitle}</div>
+          </div>
+        </div>
+
+        <div class="px-4 flex gap-2 overflow-x-auto phone-scroll">${pills}</div>
+
+        <div class="space-y-2">
+          <div class="px-4 text-base font-bold" style="color:${textP()};">Watch Next</div>
+          <div class="px-4 flex gap-3 overflow-x-auto phone-scroll">
+            <div onclick="openDetail('s_midnight_protocol')" class="cursor-pointer w-[238px] shrink-0 rounded-[22px] overflow-hidden" style="background:${cardBg()};border:1px solid ${cardBorder()};">
+              <div class="relative h-28 flex items-end justify-between p-3" style="background:linear-gradient(150deg,#a21caf,#1e1135);">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:${meta.color};">${nextEp.code}</span>
+                <button onclick="toggleEp('${nextEp.id}', event)" class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm border border-white/70 transition" style="background:${nextEp.watched ? meta.color : 'rgba(0,0,0,0.4)'};">${nextEp.watched ? '✓' : ''}</button>
+              </div>
+              <div class="p-3">
+                <div class="text-sm font-bold" style="color:${textP()};">Midnight Protocol</div>
+                <div class="text-xs" style="color:${textS()};">${nextEp.title} · ${nextEp.runtime}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 pb-2">
+          <div class="px-4 text-base font-bold" style="color:${textP()};">Upcoming</div>
+          <div class="px-4 flex gap-3 overflow-x-auto phone-scroll">
+            ${(upcoming.length ? upcoming : items.slice(0,2)).map(m => `
+              <div onclick="openDetail('${m.id}')" class="cursor-pointer w-28 shrink-0 space-y-1.5">
+                <div class="relative h-40 rounded-2xl overflow-hidden border border-white/25 shadow-md" style="background:${m.art};">
+                  <div style="position:absolute;inset:0;background:${m.glow};"></div>
+                  <div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${CAT[m.type].color};">${m.countdown || 'Out now'}</div>
+                </div>
+                <div class="text-xs font-bold truncate" style="color:${textP()};">${m.title}</div>
+                <div class="text-[11px] truncate" style="color:${textS()};">${m.date}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderDetail() {
+      const m = state.media.find(x => x.id === state.detailId) || state.media[3];
+      const meta = CAT[m.type];
+      const epsHtml = state.episodes.map(ep => `
+        <div class="rounded-2xl p-3 flex items-center gap-3" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);">
+          <div class="w-16 h-11 rounded-xl shrink-0" style="background:linear-gradient(145deg,#8b5cf6,#1e1b4b);"></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] font-bold" style="color:${meta.color};">${ep.code} · ${ep.runtime}</div>
+            <div class="text-xs font-bold text-white truncate">${ep.title}</div>
+          </div>
+          <button onclick="toggleEp('${ep.id}', event)" class="w-7 h-7 rounded-full border border-white/60 text-white text-xs flex items-center justify-center" style="background:${ep.watched ? meta.color : 'rgba(255,255,255,0.12)'};">${ep.watched ? '✓' : ''}</button>
+        </div>
+      `).join('');
+
+      return `<div class="-mt-9 -mb-28 pb-10 min-h-[760px] text-white" style="background:${m.art};">
+        <div class="relative h-[300px] overflow-hidden">
+          <div style="position:absolute;inset:0;background:${m.glow};"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/85"></div>
+          <div class="absolute top-10 left-4 right-4 flex justify-between">
+            <button onclick="navigate('saved')" class="w-10 h-10 rounded-full flex items-center justify-center glass-dark text-white text-lg">‹</button>
+            <button class="w-10 h-10 rounded-full flex items-center justify-center glass-dark text-white text-sm">•••</button>
+          </div>
+          <div class="absolute bottom-4 left-4 right-4 space-y-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background:${meta.color};">${m.type}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white/15 border border-white/25">${m.rating}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-white/15">${m.statusBadge}</span>
+            </div>
+            <div class="text-[28px] font-bold leading-tight">${m.title}</div>
+            <div class="text-xs text-white/80">★ ${m.score} · ${m.date} · ${m.runtime}</div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">${m.genres.map(g => `<span class="px-2.5 py-0.5 rounded-full text-[10px] bg-white/12 border border-white/20">${g}</span>`).join('')}</div>
+          </div>
+        </div>
+
+        <div class="px-4 space-y-3.5 mt-2">
+          <!-- Status Dropdown -->
+          <div class="flex gap-2">
+            <select onchange="setMediaStatus('${m.id}', this.value)" class="flex-1 h-12 rounded-full px-4 text-sm font-bold text-white border border-white/35 outline-none" style="background:${meta.color};">
+              ${['Watching','Want to Watch','Completed','NOT_SAVED'].map(s => `<option class="text-black" value="${s}" ${m.status===s?'selected':''}>${s === 'NOT_SAVED' ? 'Add to Saved' : s}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Where to Watch -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold text-white/80">Where to Watch</div>
+            <div class="flex gap-2 flex-wrap">
+              ${m.providers.map(p => `<div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-semibold"><span class="w-5 h-5 rounded flex items-center justify-center text-[9px] font-extrabold text-white" style="background:${p.c};">${p.b.slice(0,3)}</span>${p.n}</div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Liquid Glass Segmented Control -->
+          <div class="h-11 rounded-full p-1 flex glass-dark">
+            ${['Details','Episodes'].map(tab => `<button onclick="state.detailTab='${tab}';render();" class="flex-1 rounded-full text-xs font-bold transition" style="background:${state.detailTab===tab ? 'rgba(255,255,255,0.22)' : 'transparent'};">${tab}</button>`).join('')}
+          </div>
+
+          ${state.detailTab === 'Details' ? `
+            <div onclick="state.synopsisExpanded=!state.synopsisExpanded;render();" class="cursor-pointer rounded-2xl p-4 glass-dark space-y-1.5">
+              <div class="text-xs font-bold">Synopsis</div>
+              <p class="text-xs text-white/85 leading-relaxed ${state.synopsisExpanded?'':'line-clamp-3'}">${m.synopsis}</p>
+              <div class="text-[11px] font-semibold" style="color:${meta.color};">${state.synopsisExpanded ? 'Show less' : 'Read more'}</div>
+            </div>
+            ${m.postCredits ? `<div class="rounded-2xl p-3 bg-amber-400/15 border border-amber-300/40 text-xs"><strong class="text-amber-200">Post-Credits Scene:</strong> <span class="text-white/85">${m.postCredits}</span></div>` : ''}
+            <div class="space-y-2">
+              <div class="text-sm font-bold">Cast &amp; Crew</div>
+              <div class="flex gap-3">
+                <div onclick="openPerson('p_clara_vance')" class="cursor-pointer w-20 text-center space-y-1">
+                  <div class="w-20 h-24 rounded-2xl border border-white/30" style="background:linear-gradient(155deg,#6d28d9,#1e1135);"></div>
+                  <div class="text-[11px] font-bold truncate">Clara Vance</div>
+                  <div class="text-[10px] text-white/65 truncate">Lead Role</div>
+                </div>
+                <div class="w-20 text-center space-y-1">
+                  <div class="w-20 h-24 rounded-2xl border border-white/30" style="background:linear-gradient(155deg,#2563eb,#0f172a);"></div>
+                  <div class="text-[11px] font-bold truncate">M. Halstead</div>
+                  <div class="text-[10px] text-white/65 truncate">Supporting</div>
+                </div>
+              </div>
+            </div>
+          ` : `<div class="space-y-2">${epsHtml}</div>`}
+        </div>
+      </div>`;
+    }
+
+    function renderPerson() {
+      const p = PEOPLE[state.personId];
+      const known = state.media.filter(m => p.known.includes(m.id));
+      return `<div class="-mt-9 -mb-28 pb-10 min-h-[760px] text-white px-4" style="background:${p.art};">
+        <div class="pt-10 pb-2"><button onclick="navigate('detail')" class="w-10 h-10 rounded-full flex items-center justify-center glass-dark text-white text-lg">‹</button></div>
+        <div class="flex flex-col items-center text-center space-y-2.5 pb-4">
+          <div class="w-36 h-48 rounded-[28px] border border-white/40 shadow-2xl" style="background:linear-gradient(145deg,#a855f7,#2e1065);"></div>
+          <div class="text-2xl font-bold">${p.name}</div>
+          <div class="text-xs font-semibold text-fuchsia-300">${p.role}</div>
+          <div class="text-xs text-white/80">${p.dob} · ${p.place}</div>
+        </div>
+        <div onclick="state.bioExpanded=!state.bioExpanded;render();" class="cursor-pointer rounded-2xl p-4 glass-dark space-y-1.5 mb-4">
+          <div class="text-xs font-bold">Biography</div>
+          <p class="text-xs text-white/85 leading-relaxed ${state.bioExpanded?'':'line-clamp-3'}">${p.bio}</p>
+          <div class="text-[11px] font-semibold text-fuchsia-300">${state.bioExpanded ? 'Show less' : 'Read more'}</div>
+        </div>
+        <div class="text-sm font-bold mb-2">Known For</div>
+        <div class="flex gap-2.5 overflow-x-auto phone-scroll">
+          ${known.map(m => `<div onclick="openDetail('${m.id}')" class="cursor-pointer w-24 shrink-0 space-y-1">
+            <div class="h-32 rounded-2xl border border-white/25" style="background:${m.art};"></div>
+            <div class="text-[11px] font-semibold truncate">${m.title}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderSearch() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.media.filter(m => {
+        const matchT = state.searchTab === 'ALL' || m.type === state.searchTab;
+        const matchQ = !q || m.title.toLowerCase().includes(q) || m.creator.toLowerCase().includes(q);
+        return matchT && matchQ;
+      });
+      const pills = [['ALL','Top Results'],['MOVIE','Movies'],['SERIES','Series'],['GAME','Games'],['BOOK','Books']].map(([k,l]) => {
+        const active = state.searchTab === k;
+        const col = k === 'ALL' ? '#B24BFF' : CAT[k].color;
+        return `<button onclick="state.searchTab='${k}';render();" class="px-3.5 h-8 rounded-full text-xs font-semibold shrink-0" style="background:${active?col:cardBg()};color:${active?'#fff':textP()};border:1px solid ${active?'transparent':cardBorder()};">${l}</button>`;
+      }).join('');
+
+      return `<div class="px-4 space-y-3">
+        <div class="flex items-center gap-3 pt-1">
+          <button onclick="navigate('saved')" class="w-10 h-10 rounded-full flex items-center justify-center ${gClass()}" style="color:${textP()};">‹</button>
+          <h2 class="text-2xl font-bold" style="color:${textP()};">Search</h2>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto phone-scroll">${pills}</div>
+        <div class="space-y-2.5 pb-4">
+          ${filtered.map(m => {
+            const meta = CAT[m.type];
+            const saved = m.status !== 'NOT_SAVED';
+            return `<div onclick="openDetail('${m.id}')" class="cursor-pointer rounded-[22px] p-2.5 flex items-center gap-3" style="background:${cardBg()};border:1px solid ${cardBorder()};">
+              <div class="w-12 h-16 rounded-xl shrink-0" style="background:${m.art};"></div>
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-bold" style="background:${meta.color}25;color:${meta.color};">${m.type}</span>
+                <div class="text-sm font-bold truncate" style="color:${textP()};">${m.title}</div>
+                <div class="text-[11px] truncate" style="color:${textS()};">${m.date} · ${m.creator}</div>
+              </div>
+              <button onclick="toggleQuickAdd('${m.id}', event)" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm border shrink-0 transition" style="border-color:${meta.color};background:${saved?meta.color:'transparent'};color:${saved?'#fff':meta.color};">${saved?'✓':'+'}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderCollections() {
+      const grouped = ['MOVIE','SERIES','GAME','BOOK'].map(cat => {
+        const list = state.collections.filter(c => c.cat === cat);
+        if (!list.length) return '';
+        return `<div class="space-y-2">
+          <div class="flex items-center gap-2 pt-1">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white text-[11px] font-bold" style="background:${CAT[cat].color};">${CAT[cat].icon}</span>
+            <span class="text-lg font-bold" style="color:${textP()};">${CAT[cat].name}</span>
+          </div>
+          ${list.map(c => `
+            <div class="rounded-[22px] p-3.5 flex items-center justify-between gap-2" style="background:${cardBg()};border:1px solid ${cardBorder()};">
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate" style="color:${textP()};">${c.title}</div>
+                <div class="text-[11px] font-semibold" style="color:${CAT[c.cat].color};">${c.ids.length} items</div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                ${c.ids.slice(0,3).map(id => {
+                  const m = state.media.find(x => x.id === id) || state.media[0];
+                  return `<div onclick="openDetail('${m.id}')" class="cursor-pointer w-9 h-12 rounded-lg border border-white/25" style="background:${m.art};"></div>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      }).join('');
+
+      return `<div class="px-4 space-y-3">
+        <div class="flex items-center justify-between pt-1">
+          <div>
+            <h2 class="text-[30px] font-bold leading-none" style="color:${textP()};">Collections</h2>
+            <p class="text-[11px] mt-1" style="color:${textS()};">Curated lists by category</p>
+          </div>
+          <button onclick="addCollection()" class="w-11 h-11 rounded-full flex items-center justify-center text-xl font-semibold ${gClass()}" style="color:${textP()};">+</button>
+        </div>
+        ${grouped}
+      </div>`;
+    }
+
+    function renderNav() {
+      const wrap = document.getElementById('floatingNavWrapper');
+      const pill = document.getElementById('floatingNavPill');
+      const sBtn = document.getElementById('navSearch');
+      const showNav = ['saved','category','collections'].includes(state.screen);
+
+      if (state.screen === 'search') {
+        wrap.style.display = 'flex';
+        pill.className = `flex-1 h-[54px] rounded-full px-4 flex items-center gap-2 ${gClass()}`;
+        pill.innerHTML = `<svg class="w-4 h-4 shrink-0" style="color:${textS()};" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" oninput="state.searchQuery=this.value;renderSearchResultsOnly();" value="${state.searchQuery}" placeholder="Movies, series, games, books..." class="w-full bg-transparent text-sm outline-none" style="color:${textP()};" />`;
+        sBtn.style.display = 'none';
+        return;
+      }
+
+      sBtn.style.display = 'flex';
+      wrap.style.display = showNav ? 'flex' : 'none';
+      pill.className = `flex-1 h-[62px] rounded-full p-1.5 flex items-center gap-1 transition-all duration-300 ${gClass()}`;
+      sBtn.className = `w-[62px] h-[62px] rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${gClass()}`;
+      sBtn.style.color = textP();
+
+      const activeBg = state.dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.95)';
+      pill.innerHTML = `
+        <button onclick="navigate('saved')" class="flex-1 h-full rounded-full flex items-center justify-center gap-1.5 text-xs font-bold transition" style="background:${state.screen==='saved'||state.screen==='category'?activeBg:'transparent'};color:${state.screen==='saved'||state.screen==='category'?textP():textS()};">Saved</button>
+        <button onclick="navigate('collections')" class="flex-1 h-full rounded-full flex items-center justify-center gap-1.5 text-xs font-bold transition" style="background:${state.screen==='collections'?activeBg:'transparent'};color:${state.screen==='collections'?textP():textS()};">Collections</button>
+      `;
+    }
+
+    function renderSearchResultsOnly() {
+      const container = document.getElementById('screenContent');
+      const pos = document.getElementById('searchInput')?.selectionStart || 0;
+      container.innerHTML = renderSearch();
+      const input = document.getElementById('searchInput');
+      if (input) { input.focus(); input.setSelectionRange(pos, pos); }
+    }
+
+    function render() {
+      renderHeaderTabs();
+      const screen = document.getElementById('phoneScreen');
+      screen.style.background = state.dark
+        ? 'linear-gradient(180deg,#1a1230 0%,#090a0f 38%,#090a0f 75%,#0c1a2a 100%)'
+        : 'linear-gradient(180deg,#eae8ff 0%,#f3f4f8 35%,#f3f4f8 75%,#e6f4fa 100%)';
+      screen.style.color = textP();
+
+      const htmlMap = {
+        saved: renderSaved,
+        category: renderCategory,
+        detail: renderDetail,
+        person: renderPerson,
+        search: renderSearch,
+        collections: renderCollections
+      };
+      document.getElementById('screenContent').innerHTML = htmlMap[state.screen]();
+      renderNav();
+    }
+
+    // Scroll-adaptive subtle shrink on floating Liquid Glass nav bar
+    document.getElementById('screenContent').addEventListener('scroll', (e) => {
+      if (state.screen === 'search') return;
+      const compact = e.target.scrollTop > 40;
+      const wrap = document.getElementById('floatingNavWrapper');
+      wrap.style.transform = compact ? 'scale(0.93) translateY(5px)' : 'scale(1) translateY(0)';
+    });
+
+    render();
+  </script>
+</body>
+</html>

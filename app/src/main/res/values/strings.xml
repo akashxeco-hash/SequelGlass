@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Sequel Glass</string>
+    <string name="widget_countdown_label">Sequel Countdown (2x2)</string>
+    <string name="widget_countdown_description">Track days left until your next saved release.</string>
+    <string name="widget_countdown_wide_label">Sequel Countdown (4x2)</string>
+    <string name="widget_countdown_wide_description">Wide full-bleed countdown artwork for your upcoming release.</string>
+    <string name="widget_watch_next_label">Sequel Watch Next (2x2)</string>
+    <string name="widget_watch_next_description">Jump straight into your next unwatched episode.</string>
+    <string name="widget_out_now_label">Sequel Out Now (4x2)</string>
+    <string name="widget_out_now_description">Four newly released titles from your saved list.</string>
+    <string name="channel_releases_name">Release Day Alerts</string>
+    <string name="channel_releases_description">Notifies you when saved movies, seasons, games, or books launch.</string>
+</resources>
